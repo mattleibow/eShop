@@ -38,7 +38,6 @@
         x:Name="LoginPanel"
         ColumnSpacing="0"
         SafeAreaEdges="None"
-        IsVisible="{Binding IsMock, Converter={StaticResource InverseBoolConverter}}"
         RowDefinitions="*,Auto,Auto,120"
         RowSpacing="0">
         <Image

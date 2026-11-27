@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <!-- Enable this value to use browser developer tools while debugging.-->
+        <!-- See https://aka.ms/blazor-hybrid-developer-tools -->
+        <key>com.apple.security.get-task-allow</key>
+        <true/>
+        <!-- Lets SecureStorage save the signed-in user's token in the keychain. Requires a provisioning profile. -->
+        <key>keychain-access-groups</key>
+        <array>
+            <string>$(AppIdentifierPrefix)com.companyname.eshop</string>
+        </array>
+        <!-- Allows the MAUI DevFlow agent's in-app HTTP server to accept connections. -->
+        <key>com.apple.security.network.server</key>
+        <true/>
+    </dict>
+</plist>
+

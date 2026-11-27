@@ -40,6 +40,14 @@ builder.Services.AddTransient<IProfileService, ProfileService>();
 builder.Services.AddTransient<ILoginService<ApplicationUser>, EFLoginService>();
 builder.Services.AddTransient<IRedirectService, RedirectService>();
 
+// Dev tunnels rewrite the Host header to localhost and pass the public host in X-Forwarded-Host.
+// Honor it when asked, so the issuer and endpoint URLs point at the tunnel rather than localhost.
+if (builder.Configuration.GetValue<bool>("ForwardedHeaders:ForwardHost"))
+{
+    builder.Services.PostConfigure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(options =>
+        options.ForwardedHeaders |= Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedHost);
+}
+
 var app = builder.Build();
 
 app.MapDefaultEndpoints();

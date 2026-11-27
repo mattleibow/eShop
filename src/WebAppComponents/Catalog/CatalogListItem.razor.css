@@ -48,6 +48,10 @@
     position: relative;
     display: grid;
     place-items: center;
+    /* An explicit width is needed in WebKit (Safari, iOS and Mac Catalyst WebViews), which otherwise sizes this
+       aspect-ratio box to the image's zero min-content width and hides the product image. */
+    box-sizing: border-box;
+    width: 100%;
     aspect-ratio: 4 / 3;
     padding: 1rem;
     background: var(--color-surface-2);

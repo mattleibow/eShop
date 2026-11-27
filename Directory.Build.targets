@@ -8,4 +8,16 @@
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
   </PropertyGroup>
 
+  <!--
+    Workaround: the iOS SDK sets RunCommand to the unquoted mlaunch path, and the Run target executes it through a
+    shell. When the .NET SDK is installed under a path with spaces (for example dotnetup's default
+    "~/Library/Application Support/dotnetup"), `dotnet build -t:Run` (which the Aspire MAUI integration uses) fails.
+  -->
+  <Target Name="_QuoteRunCommandWithSpaces" AfterTargets="ComputeRunArguments"
+          Condition="'$(TargetPlatformIdentifier)' == 'ios' and $(RunCommand.Contains(' ')) and !$(RunCommand.StartsWith('&quot;'))">
+    <PropertyGroup>
+      <RunCommand>&quot;$(RunCommand)&quot;</RunCommand>
+    </PropertyGroup>
+  </Target>
+
 </Project>

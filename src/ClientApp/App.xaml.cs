@@ -32,7 +32,6 @@ public partial class App : Application
 
         InitApp();
 
-
         Current.UserAppTheme = AppTheme.Light;
     }
 
@@ -43,15 +42,9 @@ public partial class App : Application
 
     private void InitApp()
     {
-        if (VersionTracking.IsFirstLaunchEver)
-        {
-            _settingsService.UseMocks = true;
-        }
-
-        if (!_settingsService.UseMocks)
-        {
-            _appEnvironmentService.UpdateDependencies(_settingsService.UseMocks);
-        }
+        // Use the real services when launched by the Aspire AppHost, otherwise fall back to the mocks.
+        _settingsService.UseMocks = !AspireEndpoints.IsConfigured;
+        _appEnvironmentService.UpdateDependencies(_settingsService.UseMocks);
     }
 
     protected override async void OnStart()

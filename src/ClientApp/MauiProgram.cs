@@ -10,11 +10,15 @@ using eShop.ClientApp.Services.OpenUrl;
 using eShop.ClientApp.Services.Order;
 using eShop.ClientApp.Services.RequestProvider;
 using eShop.ClientApp.Services.Settings;
+using eShop.ClientApp.Services.Telemetry;
 using eShop.ClientApp.Services.Theme;
 using eShop.ClientApp.Views;
 using IdentityModel.OidcClient;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+#if DEBUG && (ANDROID || IOS || MACCATALYST || WINDOWS)
+using Microsoft.Maui.DevFlow.Agent;
+#endif
 using IBrowser = IdentityModel.OidcClient.Browser.IBrowser;
 
 namespace eShop.ClientApp;
@@ -50,6 +54,7 @@ public static class MauiProgram
             .UseMauiMaps()
 #endif
             .ConfigureHandlers()
+            .ConfigureTelemetry()
             .RegisterAppServices()
             .RegisterViewModels()
             .RegisterViews()
@@ -135,7 +140,10 @@ public static class MauiProgram
 #elif IOS || MACCATALYST
                 var handler = new NSUrlSessionHandler
                 {
-                    TrustOverrideForUrl = (sender, url, trust) => url.StartsWith("https://localhost", StringComparison.OrdinalIgnoreCase),
+                    // Trust the local dev certificate; returning false would reject every other server,
+                    // so evaluate their certificates normally (for example, dev tunnel URLs).
+                    TrustOverrideForUrl = (sender, url, trust) =>
+                        url.StartsWith("https://localhost", StringComparison.OrdinalIgnoreCase) || trust.Evaluate(out _),
                 };
                 return handler;
 #else
@@ -144,6 +152,10 @@ public static class MauiProgram
             });
         
         mauiAppBuilder.Logging.AddDebug();
+#if ANDROID || IOS || MACCATALYST || WINDOWS
+        // Synthetic touch lets DevFlow tap at a point, such as selecting a CollectionView item on iOS and Mac Catalyst.
+        mauiAppBuilder.AddMauiDevFlowAgent(options => options.EnableSyntheticTouch = true);
+#endif
 #endif
 
         return mauiAppBuilder;

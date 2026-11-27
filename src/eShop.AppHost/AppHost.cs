@@ -58,9 +58,59 @@ var webHooksApi = builder.AddDotnetProject("webhooks-api", "../Webhooks.API")
     .WithEnvironment("Identity__Url", identityEndpoint);
 
 // Reverse proxies
-builder.AddYarp("mobile-bff")
+var mobileBff = builder.AddYarp("mobile-bff")
     .WithExternalHttpEndpoints()
-    .ConfigureMobileBffRoutes(catalogApi, orderingApi, identityApi);
+    .ConfigureMobileBffRoutes(catalogApi, orderingApi, identityApi, basketApi);
+
+// Set UseMauiApps=true to run the MAUI apps on Mac Catalyst, the iOS Simulator and an attached Android device.
+if (Extensions.IsMauiAppsEnabled(builder.Configuration))
+{
+    var mobileTunnel = builder.AddMobileDevTunnel("mobile-tunnel",
+        mobileBff, identityApi, basketApi, orderingApi);
+
+    // Optional: the UDID of the iOS Simulator to use. Without it, the booted simulator is used.
+    // Use the "Choose simulator" command in the dashboard to switch simulators while the AppHost runs.
+    var iOSSimulatorId = builder.Configuration["MauiApps:iOSSimulatorId"];
+
+    // Native MAUI app: the full shopping experience (sign-in, catalog, basket and orders).
+    var mauiNative = builder.AddMauiProject("maui-native", "../ClientApp/ClientApp.csproj");
+
+    // Mac Catalyst runs on this machine, so it reaches the services on localhost.
+    mauiNative.AddMacCatalystDevice()
+        .WithReference(mobileBff)
+        .WithReference(identityApi);
+
+    // The iOS Simulator and Android devices reach the services, and send telemetry, through dev tunnels.
+    mauiNative.AddiOSSimulator("maui-native-ios-simulator")
+        .WithSimulatorPicker(iOSSimulatorId)
+        .WithOtlpDevTunnel()
+        .WithReference(mobileBff, mobileTunnel)
+        .WithReference(identityApi, mobileTunnel);
+
+    mauiNative.AddAndroidDevice()
+        .WithOtlpDevTunnel()
+        .WithReference(mobileBff, mobileTunnel)
+        .WithReference(identityApi, mobileTunnel);
+
+    // Blazor Hybrid MAUI app: browses the catalog with the web store's shared Razor components.
+    var mauiHybrid = builder.AddMauiProject("maui-hybrid", "../HybridApp/HybridApp.csproj");
+
+    mauiHybrid.AddMacCatalystDevice()
+        .WithReference(mobileBff);
+
+    mauiHybrid.AddiOSSimulator("maui-hybrid-ios-simulator")
+        .WithSimulatorPicker(iOSSimulatorId)
+        .WithOtlpDevTunnel()
+        .WithReference(mobileBff, mobileTunnel);
+
+    mauiHybrid.AddAndroidDevice()
+        .WithOtlpDevTunnel()
+        .WithReference(mobileBff, mobileTunnel);
+
+    // Show each app's platform targets together in the dashboard.
+    mauiNative.WithDashboardGroup();
+    mauiHybrid.WithDashboardGroup();
+}
 
 // Apps
 var webhooksClient = builder.AddDotnetProject("webhooksclient", "../WebhookClient", o => o.LaunchProfileName = launchProfileName)

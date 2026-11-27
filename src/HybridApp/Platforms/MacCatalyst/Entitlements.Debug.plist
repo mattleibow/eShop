@@ -6,5 +6,8 @@
         <!-- See https://aka.ms/blazor-hybrid-developer-tools -->
         <key>com.apple.security.get-task-allow</key>
         <true/>
+        <!-- Allows the MAUI DevFlow agent's in-app HTTP server to accept connections. -->
+        <key>com.apple.security.network.server</key>
+        <true/>
     </dict>
 </plist>

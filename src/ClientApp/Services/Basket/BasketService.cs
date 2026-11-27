@@ -6,6 +6,7 @@ using eShop.ClientApp.Services.Settings;
 using Google.Protobuf;
 using Grpc.Core;
 using Grpc.Net.Client;
+using Grpc.Net.Client.Web;
 using BasketItem = eShop.ClientApp.Models.Basket.BasketItem;
 
 namespace eShop.ClientApp.Services.Basket;
@@ -122,7 +123,11 @@ public class BasketService : IBasketService, IDisposable
             return _basketClient;
         }
 
-        _channel = GrpcChannel.ForAddress(_settingsService.GatewayBasketEndpointBase);
+        // gRPC-Web works through proxies and dev tunnels that only forward HTTP/1.1.
+        _channel = GrpcChannel.ForAddress(_settingsService.GatewayBasketEndpointBase, new GrpcChannelOptions
+        {
+            HttpHandler = new GrpcWebHandler(GrpcWebMode.GrpcWeb, new HttpClientHandler())
+        });
 
         _basketClient = new BasketGrpcClient.Basket.BasketClient(_channel);
 

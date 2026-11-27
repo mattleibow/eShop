@@ -79,7 +79,7 @@ public partial class CatalogViewModel : ViewModelBase
                 var types = await _appEnvironmentService.CatalogService.GetCatalogTypeAsync();
                 var basket = await _appEnvironmentService.BasketService.GetBasketAsync();
 
-                BadgeCount = basket.ItemCount;
+                BadgeCount = basket?.ItemCount ?? 0;
 
                 _products.ReloadData(products);
                 _brands.ReloadData(brands.Select(x => new CatalogBrandSelectionViewModel {Value = x}));

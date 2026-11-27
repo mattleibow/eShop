@@ -94,15 +94,16 @@ public class SettingsService : ISettingsService
         set => Preferences.Set(nameof(CallbackUri), value);
     }
 
+    // Endpoints injected by the AppHost take precedence over saved settings, which may point at a previous run.
     public string IdentityEndpointBase
     {
-        get => Preferences.Get(IdIdentityBase, string.Empty);
+        get => AspireEndpoints.Identity ?? Preferences.Get(IdIdentityBase, string.Empty);
         set => Preferences.Set(IdIdentityBase, value);
     }
 
     public string GatewayCatalogEndpointBase
     {
-        get => Preferences.Get(IdGatewayShoppingBase, string.Empty);
+        get => AspireEndpoints.MobileBff ?? Preferences.Get(IdGatewayShoppingBase, string.Empty);
         set => Preferences.Set(IdGatewayShoppingBase, value);
     }
 
@@ -114,13 +115,13 @@ public class SettingsService : ISettingsService
     
     public string GatewayOrdersEndpointBase
     {
-        get => Preferences.Get(IdGatewayOrdersBase, string.Empty);
+        get => AspireEndpoints.MobileBff ?? Preferences.Get(IdGatewayOrdersBase, string.Empty);
         set => Preferences.Set(IdGatewayOrdersBase, value);
     }
 
     public string GatewayBasketEndpointBase
     {
-        get => Preferences.Get(IdGatewayBasketBase, string.Empty);
+        get => AspireEndpoints.Basket ?? Preferences.Get(IdGatewayBasketBase, string.Empty);
         set => Preferences.Set(IdGatewayBasketBase, value);
     }
 

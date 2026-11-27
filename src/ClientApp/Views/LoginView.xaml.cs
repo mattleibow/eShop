@@ -16,7 +16,5 @@ public partial class LoginView
         var content = Content;
         Content = null;
         Content = content;
-
-        _viewModel.InvalidateMock();
     }
 }

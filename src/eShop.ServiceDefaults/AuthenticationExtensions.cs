@@ -38,12 +38,17 @@ public static class AuthenticationExtensions
             options.Authority = identityUrl;
             options.RequireHttpsMetadata = false;
             options.Audience = audience;
+
+            // Additional issuers, such as the dev tunnel URL that mobile clients use to reach Identity.
+            // Normalize them so a default port (e.g. ":443") doesn't stop them matching the token's issuer.
+            string[] extraIssuers = [.. (identitySection.GetSection("ValidIssuers").Get<string[]>() ?? [])
+                .Select(issuer => new Uri(issuer).GetLeftPart(UriPartial.Authority))];
             
 #if DEBUG
             //Needed if using Android Emulator Locally. See https://learn.microsoft.com/en-us/dotnet/maui/data-cloud/local-web-services?view=net-maui-8.0#android
-            options.TokenValidationParameters.ValidIssuers = [identityUrl, "https://10.0.2.2:5243"];
+            options.TokenValidationParameters.ValidIssuers = [identityUrl, "https://10.0.2.2:5243", .. extraIssuers];
 #else
-            options.TokenValidationParameters.ValidIssuers = [identityUrl];
+            options.TokenValidationParameters.ValidIssuers = [identityUrl, .. extraIssuers];
 #endif
             
             options.TokenValidationParameters.ValidateAudience = false;

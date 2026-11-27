@@ -67,6 +67,15 @@ public class IdentityService : IIdentityService
 
         var userInfoWithClaims = await GetClient().GetUserInfoAsync(authToken).ConfigureAwait(false);
 
+        if (userInfoWithClaims.IsError)
+        {
+            // The saved token is no longer accepted (for example, it was issued by a previous Identity endpoint),
+            // so forget it and treat the user as signed out.
+            Console.Error.WriteLine($"[Identity] Unable to get user info: {userInfoWithClaims.Error}");
+            await _settingsService.SetUserTokenAsync(default).ConfigureAwait(false);
+            return UserInfo.Default;
+        }
+
         return
             new UserInfo
             {
