@@ -30,8 +30,8 @@ public static class TelemetryExtensions
         });
 
         builder.Services.AddOpenTelemetry()
-            .WithMetrics(metrics => metrics.AddHttpClientInstrumentation())
-            .WithTracing(tracing => tracing.AddHttpClientInstrumentation())
+            .WithMetrics(metrics => metrics.AddMeter(TracingHttpHandler.Name))
+            .WithTracing(tracing => tracing.AddSource(TracingHttpHandler.Name))
             .UseOtlpExporter();
 
         // MAUI doesn't run hosted services, so create the providers when the app starts.

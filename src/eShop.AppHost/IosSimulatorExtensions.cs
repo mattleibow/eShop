@@ -16,7 +16,8 @@ internal static class IosSimulatorExtensions
     /// </summary>
     /// <remarks>
     /// Without a choice, the app runs on <paramref name="defaultSimulatorId"/>, or else on the booted simulator.
-    /// Left to itself, the iOS SDK can pick a simulator that no longer exists.
+    /// IDs of simulators that no longer exist are ignored. Left to itself, the iOS SDK can pick a simulator that no
+    /// longer exists.
     /// </remarks>
     public static IResourceBuilder<MauiiOSSimulatorResource> WithSimulatorPicker(
         this IResourceBuilder<MauiiOSSimulatorResource> builder, string? defaultSimulatorId)
@@ -25,13 +26,8 @@ internal static class IosSimulatorExtensions
 
         builder.WithArgs(async context =>
         {
-            var simulatorId = selectedSimulatorId ?? defaultSimulatorId;
-            if (string.IsNullOrWhiteSpace(simulatorId))
-            {
-                var simulators = await GetSimulatorsAsync(context.CancellationToken);
-                simulatorId = simulators.FirstOrDefault(s => s.IsBooted)?.Udid;
-            }
-
+            var simulators = await GetSimulatorsAsync(context.CancellationToken);
+            var simulatorId = ResolveSimulatorId(simulators, selectedSimulatorId, defaultSimulatorId);
             if (!string.IsNullOrWhiteSpace(simulatorId))
             {
                 context.Args.Add($"-p:_DeviceName=:v2:udid={simulatorId}");
@@ -77,13 +73,30 @@ internal static class IosSimulatorExtensions
                         {
                             var simulators = await GetSimulatorsAsync(context.CancellationToken);
                             context.Input.Options = [.. simulators.Select(s => KeyValuePair.Create(s.Udid, s.DisplayName))];
-                            context.Input.Value = selectedSimulatorId ?? defaultSimulatorId
-                                ?? simulators.FirstOrDefault(s => s.IsBooted)?.Udid;
+                            context.Input.Value = ResolveSimulatorId(simulators, selectedSimulatorId, defaultSimulatorId);
                         }
                     }
                 }
             ]
         });
+    }
+
+    /// <summary>
+    /// Picks the first candidate that is an available simulator, or else the booted simulator, or else an iPhone.
+    /// </summary>
+    private static string? ResolveSimulatorId(IReadOnlyList<Simulator> simulators, params string?[] candidates)
+    {
+        var requested = candidates.Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
+
+        // Without the simulator list (for example, the MAUI CLI isn't installed), trust the requested ID.
+        if (simulators.Count == 0)
+        {
+            return requested.FirstOrDefault();
+        }
+
+        return requested.FirstOrDefault(c => simulators.Any(s => string.Equals(s.Udid, c, StringComparison.OrdinalIgnoreCase)))
+            ?? simulators.FirstOrDefault(s => s.IsBooted)?.Udid
+            ?? simulators.FirstOrDefault(s => s.Name.StartsWith("iPhone", StringComparison.Ordinal))?.Udid;
     }
 
     private sealed record Simulator(string Udid, string Name, string Runtime, bool IsBooted)

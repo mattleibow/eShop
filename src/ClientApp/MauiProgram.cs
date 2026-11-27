@@ -84,7 +84,7 @@ public static class MauiProgram
             sp =>
             {
                 var debugHttpHandler = sp.GetKeyedService<HttpMessageHandler>("DebugHttpMessageHandler");
-                return new RequestProvider(debugHttpHandler);
+                return new RequestProvider(TracingHttpHandler.Create(debugHttpHandler));
             });
         mauiAppBuilder.Services.AddSingleton<IIdentityService, IdentityService>(
             sp =>
@@ -92,7 +92,7 @@ public static class MauiProgram
                 var browser = sp.GetRequiredService<IBrowser>();
                 var settingsService = sp.GetRequiredService<ISettingsService>();
                 var debugHttpHandler = sp.GetKeyedService<HttpMessageHandler>("DebugHttpMessageHandler");
-                return new IdentityService(browser, settingsService, debugHttpHandler);
+                return new IdentityService(browser, settingsService, TracingHttpHandler.Create(debugHttpHandler));
             });
         mauiAppBuilder.Services.AddSingleton<IFixUriService, FixUriService>();
         mauiAppBuilder.Services.AddSingleton<ILocationService, LocationService>();

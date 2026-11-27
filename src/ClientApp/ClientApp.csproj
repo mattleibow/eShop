@@ -78,7 +78,6 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
-    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
     <PackageReference Include="Microsoft.Maui.DevFlow.Agent" Version="0.1.0-preview.14.26567.2" Condition="'$(Configuration)' == 'Debug' and '$(TargetPlatformIdentifier)' != ''" />
   </ItemGroup>
 

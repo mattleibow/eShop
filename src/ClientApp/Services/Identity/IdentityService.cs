@@ -44,6 +44,12 @@ public class IdentityService : IIdentityService
 
     public async Task<bool> SignOutAsync()
     {
+        // A guest has no session to end, so skip the browser round trip to the identity server.
+        if (await _settingsService.GetUserTokenAsync().ConfigureAwait(false) is null)
+        {
+            return true;
+        }
+
         var response = await GetClient().LogoutAsync(new LogoutRequest()).ConfigureAwait(false);
 
         if (response.IsError)

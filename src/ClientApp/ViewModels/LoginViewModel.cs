@@ -71,6 +71,13 @@ public partial class LoginViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private Task ContinueAsGuestAsync()
+    {
+        // Browsing the catalog doesn't need a user; the basket and orders stay empty until the user signs in.
+        return NavigationService.NavigateToAsync("//Main/Catalog");
+    }
+
+    [RelayCommand]
     private Task RegisterAsync()
     {
         return _openUrlService.OpenUrl(_settingsService.RegistrationEndpoint);

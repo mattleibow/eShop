@@ -62,7 +62,7 @@ var mobileBff = builder.AddYarp("mobile-bff")
     .WithExternalHttpEndpoints()
     .ConfigureMobileBffRoutes(catalogApi, orderingApi, identityApi, basketApi);
 
-// Set UseMauiApps=true to run the MAUI apps on Mac Catalyst, the iOS Simulator and an attached Android device.
+// Set UseMauiApps=true to run the MAUI apps on Mac Catalyst, the iOS Simulator, an Android emulator and an attached Android device.
 if (Extensions.IsMauiAppsEnabled(builder.Configuration))
 {
     var mobileTunnel = builder.AddMobileDevTunnel("mobile-tunnel",
@@ -92,6 +92,11 @@ if (Extensions.IsMauiAppsEnabled(builder.Configuration))
         .WithReference(mobileBff, mobileTunnel)
         .WithReference(identityApi, mobileTunnel);
 
+    mauiNative.AddAndroidEmulator()
+        .WithOtlpDevTunnel()
+        .WithReference(mobileBff, mobileTunnel)
+        .WithReference(identityApi, mobileTunnel);
+
     // Blazor Hybrid MAUI app: browses the catalog with the web store's shared Razor components.
     var mauiHybrid = builder.AddMauiProject("maui-hybrid", "../HybridApp/HybridApp.csproj");
 
@@ -104,6 +109,10 @@ if (Extensions.IsMauiAppsEnabled(builder.Configuration))
         .WithReference(mobileBff, mobileTunnel);
 
     mauiHybrid.AddAndroidDevice()
+        .WithOtlpDevTunnel()
+        .WithReference(mobileBff, mobileTunnel);
+
+    mauiHybrid.AddAndroidEmulator()
         .WithOtlpDevTunnel()
         .WithReference(mobileBff, mobileTunnel);
 

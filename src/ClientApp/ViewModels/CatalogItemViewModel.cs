@@ -11,13 +11,16 @@ namespace eShop.ClientApp.ViewModels;
 public partial class CatalogItemViewModel : ViewModelBase
 {
     private readonly IAppEnvironmentService _appEnvironmentService;
+    private readonly IDialogService _dialogService;
 
     [ObservableProperty] public partial CatalogItem CatalogItem { get; set; }
 
-    public CatalogItemViewModel(IAppEnvironmentService appEnvironmentService, INavigationService navigationService) :
+    public CatalogItemViewModel(IAppEnvironmentService appEnvironmentService, INavigationService navigationService,
+        IDialogService dialogService) :
         base(navigationService)
     {
         _appEnvironmentService = appEnvironmentService;
+        _dialogService = dialogService;
     }
 
     public override void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -32,6 +35,13 @@ public partial class CatalogItemViewModel : ViewModelBase
     {
         if (CatalogItem is null)
         {
+            return;
+        }
+
+        // The basket belongs to a user, so a guest has nowhere to save it.
+        if (string.IsNullOrEmpty(await _appEnvironmentService.IdentityService.GetAuthTokenAsync()))
+        {
+            await _dialogService.ShowAlertAsync("Log in to add items to your basket.", "Log in required", "Ok");
             return;
         }
 

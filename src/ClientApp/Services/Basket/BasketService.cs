@@ -1,3 +1,4 @@
+using eShop.ClientApp.Services.Telemetry;
 using eShop.ClientApp.BasketGrpcClient;
 using eShop.ClientApp.Models.Basket;
 using eShop.ClientApp.Services.FixUri;
@@ -126,7 +127,7 @@ public class BasketService : IBasketService, IDisposable
         // gRPC-Web works through proxies and dev tunnels that only forward HTTP/1.1.
         _channel = GrpcChannel.ForAddress(_settingsService.GatewayBasketEndpointBase, new GrpcChannelOptions
         {
-            HttpHandler = new GrpcWebHandler(GrpcWebMode.GrpcWeb, new HttpClientHandler())
+            HttpHandler = new GrpcWebHandler(GrpcWebMode.GrpcWeb, TracingHttpHandler.Create())
         });
 
         _basketClient = new BasketGrpcClient.Basket.BasketClient(_channel);

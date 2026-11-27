@@ -11,6 +11,7 @@ public class CatalogItemViewModelTests
 {
     private readonly INavigationService _navigationService;
     private readonly IAppEnvironmentService _appEnvironmentService;
+    private readonly IIdentityService _identityService;
 
     public CatalogItemViewModelTests()
     {
@@ -18,6 +19,7 @@ public class CatalogItemViewModelTests
         var mockCatalogService = new CatalogMockService();
         var mockOrderService = new OrderMockService();
         var mockIdentityService = new IdentityMockService();
+        _identityService = mockIdentityService;
         var mockBasketService = new BasketMockService();
 
         _appEnvironmentService =
@@ -33,7 +35,7 @@ public class CatalogItemViewModelTests
     [TestMethod]
     public void AddCatalogItemCommandIsNotNullTest()
     {
-        var CatalogItemViewModel = new CatalogItemViewModel(_appEnvironmentService, _navigationService);
+        var CatalogItemViewModel = new CatalogItemViewModel(_appEnvironmentService, _navigationService, new MockDialogService());
         Assert.IsNotNull(CatalogItemViewModel.AddCatalogItemCommand);
     }
     
@@ -41,8 +43,9 @@ public class CatalogItemViewModelTests
     public async Task AddCatalogItemCommandSendsAddProductMessageTest()
     {
         bool messageReceived = false;
+        await _identityService.SignInAsync();
 
-        var catalogItemViewModel = new CatalogItemViewModel(_appEnvironmentService, _navigationService);
+        var catalogItemViewModel = new CatalogItemViewModel(_appEnvironmentService, _navigationService, new MockDialogService());
 
         catalogItemViewModel.CatalogItem = new CatalogItem {Id = 123, Name = "test", Price = 1.23m,};
         
@@ -57,6 +60,28 @@ public class CatalogItemViewModelTests
         await catalogItemViewModel.AddCatalogItemCommand.ExecuteUntilComplete();
 
         Assert.IsTrue(messageReceived);
+    }
+
+    [TestMethod]
+    public async Task AddCatalogItemCommandAsGuestDoesNotAddProductTest()
+    {
+        bool messageReceived = false;
+
+        var catalogItemViewModel = new CatalogItemViewModel(_appEnvironmentService, _navigationService, new MockDialogService());
+
+        catalogItemViewModel.CatalogItem = new CatalogItem {Id = 123, Name = "test", Price = 1.23m,};
+
+        WeakReferenceMessenger.Default
+            .Register<CatalogItemViewModelTests, ProductCountChangedMessage>(
+                this,
+                (_, message) =>
+                {
+                    messageReceived = true;
+                });
+
+        await catalogItemViewModel.AddCatalogItemCommand.ExecuteUntilComplete();
+
+        Assert.IsFalse(messageReceived);
     }
 
 }
