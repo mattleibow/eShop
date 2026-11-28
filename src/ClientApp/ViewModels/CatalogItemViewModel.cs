@@ -41,7 +41,11 @@ public partial class CatalogItemViewModel : ViewModelBase
         // The basket belongs to a user, so a guest has nowhere to save it.
         if (string.IsNullOrEmpty(await _appEnvironmentService.IdentityService.GetAuthTokenAsync()))
         {
-            await _dialogService.ShowAlertAsync("Log in to add items to your basket.", "Log in required", "Ok");
+            if (await _dialogService.ShowConfirmAsync("Log in to add items to your basket.", "Log in required", "Log in", "Not now"))
+            {
+                await NavigationService.NavigateToAsync("//Login");
+            }
+
             return;
         }
 

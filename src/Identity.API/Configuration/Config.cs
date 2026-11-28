@@ -54,7 +54,8 @@
                     RedirectUris = { configuration["MauiCallback"] },
                     RequireConsent = false,
                     RequirePkce = true,
-                    PostLogoutRedirectUris = { $"{configuration["MauiCallback"]}/Account/Redirecting" },
+                    // The app sends its callback URI as the post-logout redirect URI.
+                    PostLogoutRedirectUris = { configuration["MauiCallback"], $"{configuration["MauiCallback"]}/Account/Redirecting" },
                     //AllowedCorsOrigins = { "http://eshopxamarin" },
                     AllowedScopes = new List<string>
                     {

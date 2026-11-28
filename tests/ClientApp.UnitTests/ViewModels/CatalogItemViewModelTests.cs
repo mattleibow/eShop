@@ -84,4 +84,18 @@ public class CatalogItemViewModelTests
         Assert.IsFalse(messageReceived);
     }
 
+    [TestMethod]
+    public async Task AddCatalogItemCommandAsGuestNavigatesToLoginWhenConfirmedTest()
+    {
+        var navigationService = new MockNavigationService();
+        var catalogItemViewModel = new CatalogItemViewModel(
+            _appEnvironmentService, navigationService, new MockDialogService { ConfirmResult = true });
+
+        catalogItemViewModel.CatalogItem = new CatalogItem {Id = 123, Name = "test", Price = 1.23m,};
+
+        await catalogItemViewModel.AddCatalogItemCommand.ExecuteUntilComplete();
+
+        Assert.AreEqual("//Login", navigationService.LastRoute);
+    }
+
 }

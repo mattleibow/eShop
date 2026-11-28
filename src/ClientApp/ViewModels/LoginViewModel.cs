@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.Messaging;
+using eShop.ClientApp.Messages;
 using eShop.ClientApp.Services;
 using eShop.ClientApp.Services.AppEnvironment;
 using eShop.ClientApp.Services.OpenUrl;
@@ -87,6 +89,9 @@ public partial class LoginViewModel : ViewModelBase
     private async Task PerformLogoutAsync()
     {
         await _appEnvironmentService.IdentityService.SignOutAsync();
+
+        // The basket belongs to the user who signed out, so stop showing its item count.
+        WeakReferenceMessenger.Default.Send(new ProductCountChangedMessage(0));
 
         _settingsService.UseFakeLocation = false;
     }

@@ -14,6 +14,12 @@ public partial class ProfileViewModel : ViewModelBase
 
     [ObservableProperty] public partial Order SelectedOrder { get; set; }
 
+    [ObservableProperty] public partial bool IsSignedIn { get; set; }
+
+    public string AccountActionText => IsSignedIn ? "LOGOUT" : "LOGIN";
+
+    partial void OnIsSignedInChanged(bool value) => OnPropertyChanged(nameof(AccountActionText));
+
     public ProfileViewModel(
         IAppEnvironmentService appEnvironmentService, ISettingsService settingsService,
         INavigationService navigationService)
@@ -38,10 +44,10 @@ public partial class ProfileViewModel : ViewModelBase
         await IsBusyFor(
             async () =>
             {
-                // Logout
+                // A guest has nothing to log out of, so just show the login page.
                 await NavigationService.NavigateToAsync(
                     "//Login",
-                    new Dictionary<string, object> {{"Logout", true}});
+                    new Dictionary<string, object> {{"Logout", IsSignedIn}});
             });
     }
 
@@ -56,6 +62,8 @@ public partial class ProfileViewModel : ViewModelBase
         await IsBusyFor(
             async () =>
             {
+                IsSignedIn = !string.IsNullOrEmpty(await _appEnvironmentService.IdentityService.GetAuthTokenAsync());
+
                 // Get orders
                 var orders = await _appEnvironmentService.OrderService.GetOrdersAsync();
 

@@ -23,7 +23,7 @@
         </ResourceDictionary>
     </ContentPage.Resources>
     <ContentPage.ToolbarItems>
-        <ToolbarItem Command="{Binding LogoutCommand}" Text="LOGOUT" />
+        <ToolbarItem Command="{Binding LogoutCommand}" Text="{Binding AccountActionText}" />
     </ContentPage.ToolbarItems>
 
     <!--  ORDERS  -->

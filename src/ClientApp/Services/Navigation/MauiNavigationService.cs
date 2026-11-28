@@ -14,7 +14,17 @@ public class MauiNavigationService : INavigationService
 
     public async Task InitializeAsync()
     {
-        var user = await _appEnvironmentService.IdentityService.GetUserInfoAsync();
+        UserInfo user;
+        try
+        {
+            user = await _appEnvironmentService.IdentityService.GetUserInfoAsync();
+        }
+        catch (Exception ex)
+        {
+            // For example, the identity service is unreachable; let the user sign in again or continue as a guest.
+            Console.Error.WriteLine($"[Navigation] Unable to get user info: {ex.Message}");
+            user = UserInfo.Default;
+        }
 
         await NavigateToAsync(user == UserInfo.Default ? "//Login" : "//Main/Catalog");
     }

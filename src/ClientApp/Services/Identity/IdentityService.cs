@@ -44,22 +44,21 @@ public class IdentityService : IIdentityService
 
     public async Task<bool> SignOutAsync()
     {
+        var userToken = await _settingsService.GetUserTokenAsync().ConfigureAwait(false);
+
         // A guest has no session to end, so skip the browser round trip to the identity server.
-        if (await _settingsService.GetUserTokenAsync().ConfigureAwait(false) is null)
+        if (userToken is null)
         {
             return true;
         }
 
-        var response = await GetClient().LogoutAsync(new LogoutRequest()).ConfigureAwait(false);
+        // Forget the user in the app first, so closing the browser before it finishes still signs the user out.
+        await _settingsService.SetUserTokenAsync(default).ConfigureAwait(false);
 
-        if (response.IsError)
-        {
-            return false;
-        }
+        // The ID token lets the identity server redirect back to the app once it has ended its session.
+        await GetClient().LogoutAsync(new LogoutRequest { IdTokenHint = userToken.IdToken }).ConfigureAwait(false);
 
-        await _settingsService.SetUserTokenAsync(default);
-
-        return !response.IsError;
+        return true;
     }
 
     public async Task<UserInfo> GetUserInfoAsync()

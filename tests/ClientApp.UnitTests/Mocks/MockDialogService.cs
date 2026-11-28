@@ -6,5 +6,12 @@ public class MockDialogService : IDialogService
     {
         return Task.CompletedTask;
     }
+
+    public bool ConfirmResult { get; set; }
+
+    public Task<bool> ShowConfirmAsync(string message, string title, string acceptLabel, string cancelLabel)
+    {
+        return Task.FromResult(ConfirmResult);
+    }
 }
 
